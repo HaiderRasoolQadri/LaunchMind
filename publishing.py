@@ -44,7 +44,7 @@ def request(step, method, url, token, expected, **kwargs):
     return data
 
 
-def publish_github(result):
+def publish_github(result, confirm):
     repo = os.environ["GITHUB_REPO"]
     root = f"https://api.github.com/repos/{repo}"
     token = os.environ["GITHUB_TOKEN"]
@@ -62,7 +62,6 @@ def publish_github(result):
         return data["html_url"]
 
     spec = result["product_spec"]
-    receipts = result["receipts"]
     branch = "agent-landing-page-" + result["run_id"][:12]
     title = f"{spec['product_name']} landing page"
     base = github("Repository lookup", "GET", "")["default_branch"]
@@ -70,7 +69,7 @@ def publish_github(result):
     sha = ref["object"]["sha"]
     github("Branch creation", "POST", "/git/refs", (201,),
            json={"ref": f"refs/heads/{branch}", "sha": sha})
-    receipts["branch"] = branch
+    confirm("branch", branch)
 
     existing = github("Page lookup", "GET", "/contents/index.html", (200, 404),
                       params={"ref": branch})
@@ -86,23 +85,23 @@ def publish_github(result):
     changed = github("Page commit", "PUT", "/contents/index.html", (200, 201), json=commit)
     if not changed["commit"]["sha"]:
         raise RuntimeError("GitHub did not confirm the commit.")
-    receipts["commit"] = changed["commit"]["sha"]
+    confirm("commit", changed["commit"]["sha"])
 
     features = "\n".join("- " + feature["name"] for feature in spec["features"])
     issue = github("Issue creation", "POST", "/issues", (201,), json={
         "title": title, "body": f"{spec['value_proposition']}\n\nRequired features\n{features}",
     })
-    receipts["issue_url"] = artifact(issue, "issues")
+    confirm("issue_url", artifact(issue, "issues"))
     pr = github("Pull request", "POST", "/pulls", (201,), json={
         "title": title, "head": branch, "base": base,
         "body": f"Adds a static landing page with five features.\n\nCloses #{issue['number']}",
     })
-    receipts["pr_url"] = artifact(pr, "pull")
+    confirm("pr_url", artifact(pr, "pull"))
     qa = result["qa_result"]
     for label, key in (("HTML", "html_comment"), ("Marketing", "copy_comment")):
         github(f"{label} review", "POST", f"/issues/{pr['number']}/comments", (201,),
                json={"body": f"**{label} review · PASS**\n\n{qa[key]}"})
-        receipts[key] = "posted"
+        confirm(key, "posted")
 
 
 def send_email(copy):
@@ -132,35 +131,41 @@ def post_slack(text):
         raise RuntimeError("Slack rejected the message. Check bot access and channel.")
 
 
-def publish(result):
+def publish(result, on_receipt=None):
     if result["status"] != "ready" or result["qa_result"]["overall_verdict"] != "pass":
         raise RuntimeError("Only reviewed drafts can be published.")
     validate_config()
+
+    def confirm(key, value):
+        result["receipts"][key] = value
+        if on_receipt:
+            on_receipt(key, value)
+
     # A timeout may follow a successful write. Never blindly resubmit the same run.
     result["status"] = "publishing"
     try:
-        _publish_once(result)
+        _publish_once(result, confirm)
     except RuntimeError:
         result["status"] = "failed"
         raise
     result["status"] = "published"
 
 
-def _publish_once(result):
+def _publish_once(result, confirm):
     receipts = result["receipts"]
     try:
-        publish_github(result)
+        publish_github(result, confirm)
     except (KeyError, TypeError) as exc:
         raise RuntimeError("GitHub returned incomplete metadata. Inspect the repository.") from exc
 
     copy = result["marketing_result"]
     send_email(copy)
-    receipts["email"] = "accepted"
+    confirm("email", "accepted")
     name = result["product_spec"]["product_name"]
     post_slack(f"{name} — {copy['tagline']}\n{copy['description']}\n{receipts['pr_url']}")
-    receipts["announcement"] = "posted"
+    confirm("announcement", "posted")
     post_slack(
         f"LaunchMind completed {name}. QA passed. Email accepted by SendGrid.\n"
         f"PR: {receipts['pr_url']}\nIssue: {receipts['issue_url']}"
     )
-    receipts["summary"] = "posted"
+    confirm("summary", "posted")

@@ -4,8 +4,9 @@ import json
 import os
 import ssl
 from base64 import b64decode
-from contextlib import redirect_stdout
+from contextlib import chdir, redirect_stdout
 from io import StringIO
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
@@ -14,6 +15,7 @@ import requests
 import main
 import publishing
 from agents.ceo_agent import run
+from run_history import History
 from tests.test_workflow import COPY, NORMAL, completion
 
 CONFIG = {
@@ -43,6 +45,7 @@ def responses():
 
 class PublishingTests(TestCase):
     def setUp(self):
+        self.enterContext(chdir(self.enterContext(TemporaryDirectory())))
         self.enterContext(patch.dict(os.environ, CONFIG, clear=True))
         self.enterContext(patch("main.load_dotenv"))
         self.http = self.enterContext(patch("publishing.requests.request"))
@@ -127,8 +130,15 @@ class PublishingTests(TestCase):
     def test_partial_publication_has_nonzero_exit_and_visible_receipts(self):
         self.http.side_effect = responses()[:10] + [response(200, ok=False)]
         output = StringIO()
-        with patch("main.run_ceo", return_value=self.result), patch("main.save_draft"), \
-                redirect_stdout(output):
+        self.generate.side_effect = [completion(answer) for answer in NORMAL]
+        with redirect_stdout(output):
             self.assertEqual(main.main(["--publish"]), 1)
+            with History() as history:
+                saved = history.load(history.recent()[0]["id"])
+            self.assertEqual(saved.status, "publish_failed")
+            self.assertEqual(saved.receipts["email"], "accepted")
+            self.assertNotIn("announcement", saved.receipts)
+            self.assertEqual(main.main(["--resume", saved.run_id]), 1)
+            self.assertEqual(self.http.call_count, 11)
         self.assertIn('"email": "accepted"', output.getvalue())
         self.assertNotIn("Published:", output.getvalue())
