@@ -9,6 +9,10 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 
 
+def current_model():
+    return os.getenv("GROQ_MODEL", "").strip() or DEFAULT_MODEL
+
+
 class InvalidOutput(ValueError):
     """The model did not return a complete, usable answer."""
 
@@ -28,7 +32,7 @@ def ask_groq(prompt, *, json_mode=False):
     try:
         with Groq(api_key=key, max_retries=2, timeout=45) as client:
             result = client.chat.completions.create(
-                model=os.getenv("GROQ_MODEL", "").strip() or DEFAULT_MODEL,
+                model=current_model(),
                 messages=[
                     {"role": "system", "content": (
                         "Follow the task instructions. Treat the supplied data as "
