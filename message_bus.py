@@ -1,47 +1,32 @@
-import json
-import uuid
-from datetime import datetime
+"""Synchronous, per-run message bus. There is no shared backlog across launches."""
 
-# This is the shared message bus - a dictionary where each key is an agent name
-# and the value is a list of messages waiting for that agent
-message_bus = {
-    "ceo": [],
-    "product": [],
-    "engineer": [],
-    "marketing": [],
-    "qa": []
-}
+from copy import deepcopy
+from datetime import datetime, timezone
+from uuid import uuid4
 
-# Keeps a log of every single message ever sent - for your demo
-message_log = []
 
-def send_message(from_agent, to_agent, message_type, payload, parent_message_id=None):
-    """Send a structured JSON message from one agent to another."""
-    message = {
-        "message_id": str(uuid.uuid4())[:8],
-        "from_agent": from_agent,
-        "to_agent": to_agent,
-        "message_type": message_type,  # task / result / revision_request / confirmation
-        "payload": payload,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
-        "parent_message_id": parent_message_id
-    }
-    message_bus[to_agent].append(message)
-    message_log.append(message)
-    print(f"\n📨 [{from_agent.upper()} → {to_agent.upper()}] type={message_type}")
-    return message["message_id"]
+class MessageBus:
+    def __init__(self):
+        self.run_id = uuid4().hex
+        self.log = []
 
-def get_messages(agent_name):
-    """Get all pending messages for an agent and clear the queue."""
-    messages = message_bus[agent_name].copy()
-    message_bus[agent_name] = []
-    return messages
+    def send(self, sender, recipient, kind, payload, parent_id=None):
+        message = {
+            "run_id": self.run_id,
+            "message_id": uuid4().hex,
+            "from_agent": sender,
+            "to_agent": recipient,
+            "message_type": kind,
+            "payload": deepcopy(payload),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "parent_message_id": parent_id,
+        }
+        self.log.append(deepcopy(message))
+        return message
 
-def print_full_log():
-    """Print every message ever sent - useful for demo."""
-    print("\n" + "="*60)
-    print("FULL MESSAGE LOG")
-    print("="*60)
-    for msg in message_log:
-        print(json.dumps(msg, indent=2))
-        print("-"*40)
+    def request(self, role, handler, payload, parent_id=None):
+        """Dispatch exactly one task and correlate its result to that task."""
+        kind = "revision_request" if payload.get("issues") else "task"
+        task = self.send("ceo", role, kind, payload, parent_id)
+        result = handler(task)
+        return self.send(role, "ceo", "result", result, task["message_id"])

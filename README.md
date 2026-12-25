@@ -1,220 +1,133 @@
-># 🚀 LaunchMind
-### *5 autonomous AI agents that think, build, market, and ship a startup — from a single idea*
+# LaunchMind
 
-> **"You give it one sentence. It gives you a GitHub PR, a live website, a Slack announcement, and a real email — fully automated."**
+LaunchMind turns a startup idea into a product brief, a static landing page, and marketing drafts. Five Python agents share the work. The default command saves reviewed files locally. **Publishing is opt-in.**
 
-## 💡 The Startup Idea
+LaunchMind began as an MS Agentic AI course project. [The original submission](https://github.com/HaiderRasoolQadri/launchmind/tree/9dbc9118fcc03475b0a354c8dff8ecbae6870317) used TutorConnect, a mobile app for finding local tutors.
 
-**TutorConnect** — A mobile app that connects students with local tutors for personalized one-on-one learning experiences.
+## Upgrading from the course version
 
-| | |
-|---|---|
-| 🎯 **Target User** | Students struggling with subjects + tutors looking for students |
-| 💰 **Why pay for it** | Saves hours of searching, instant booking, secure payments |
-| 🏆 **Core value** | Right tutor, right subject, right time |
+1. Activate your Python 3.12 environment and run `python -m pip install -r requirements.txt` to update the dependencies.
+2. Keep your existing `.env`. Compare it with [.env.example](.env.example) and add any missing settings. Leave `GROQ_MODEL` unset to use the new default.
+3. Run `python -m unittest discover -v` to check the installation offline.
+4. Check any scripts that call `python main.py`. They now save local drafts. Only add [`--publish`](#optional-live-publishing) when you intend to create GitHub artifacts, send email and post to Slack.
 
----
-## 🏗️ Agent Architecture
+## Quick start
 
-```
-Startup Idea (text input)
-        │
-        ▼
-┌─────────────────────────────────────────────────────────┐
-│                    CEO AGENT                            │
-│  Orchestrator: decomposes idea, reviews outputs,        │
-│  sends revision requests, posts final Slack summary     │
-└─────────────────────────┬───────────────────────────────┘
-                          │
-                      send tasks
-                          │
-        ┌─────────────────┼─────────────────┐
-        │                 │                 │
-        ▼                 ▼                 ▼
-┌───────────────┐  ┌───────────────┐  ┌───────────────┐
-│   PRODUCT     │  │   ENGINEER    │  │   MARKETING   │    Sends email via SendGrid
-│    AGENT      │  │    AGENT      │  │    AGENT      │    Posts to Slack #launches
-└───────┬───────┘  └───────┬───────┘  └───────┬───────┘
-        │                  │                  │
-        │ spec             │ builts HTML      │ 
-        │                  │ commits to GitHub│
-        |                  | opens PR         |
-        └──────────────────┼──────────────────┘
-                           │
-                           ▼
-                ┌───────────────────────┐
-                │       QA AGENT        │
-                │  reviews HTML + copy, │
-                │  posts PR comments    │
-                └───────────────────────┘
-                           │
-                           ▼
-                    ┌─────────────┐
-                    │ PASS / FAIL │
-                    └──────┬──────┘
-                           │
-              ┌────────────┴────────────┐
-              │                         │
-              ▼                         ▼
-        If FAIL:                   If PASS:
-        CEO sends                  CEO posts
-        revision to                final summary
-        Engineer                   to Slack 
+Use Python 3.12. From the repository root, create a virtual environment.
 
-💬 All communication = structured JSON messages via message_bus.py
-🔄 CEO uses LLM twice – once to decompose, once to review (feedback loop)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
----
+On macOS or Linux, activate with `source .venv/bin/activate` instead.
 
-## 🤖 What Each Agent Does
+### Run the tests without credentials
 
-### 👔 CEO Agent — `agents/ceo_agent.py`
-- Receives startup idea as plain text input
-- Uses LLM to decompose idea into tasks, and to review each agent's output
-- Sends `revision_request` if output is not good enough — **feedback loop**
-- Posts final mission-complete summary to Slack
-
-### 📋 Product Agent — `agents/product_agent.py`
-- Receives task from CEO
-- Generates full product spec: value proposition, 2 personas, 5 features, user stories
-- Sends spec to both Engineer and Marketing agents
-
-### 💻 Engineer Agent — `agents/engineer_agent.py`
-- Receives product spec
-- Generates HTML landing page using AI
-- Creates GitHub branch → commits `index.html` → opens Issue → opens Pull Request
-- Returns PR URL and Issue URL to CEO
-
-### 📢 Marketing Agent — `agents/marketing_agent.py`
-- Receives product spec
-- Generates tagline, description, cold outreach email, social media posts
-- Sends **real email** via SendGrid
-- Posts **real Slack message** to `#launches` using Block Kit
-
-### 🔍 QA Agent — `agents/qa_agent.py`
-- Receives HTML + marketing copy from CEO
-- Reviews both using LLM — checks headline, features, CTA, tone
-- Posts **review comments directly on GitHub PR**
-- Returns pass/fail verdict — if fail, CEO triggers revision
-
----
-
-## 📨 Message Schema
-
-Every agent-to-agent message follows this structure:
-
-```json
-{
-  "message_id": "unique-id",
-  "from_agent": "ceo",
-  "to_agent": "product",
-  "message_type": "task | result | revision_request | confirmation",
-  "payload": {},
-  "timestamp": "2026-04-10T00:00:00Z",
-  "parent_message_id": "optional-parent-id"
-}
-```
----
-
-## Platform Integrations
-
-| Platform | What agents do |
-|----------|---------------|
-| **GitHub** | Engineer creates branch, commits `index.html`, opens PR, creates issue |
-| **Slack** | Marketing posts launch message to `#launches`, CEO posts final summary |
-| **SendGrid** | Marketing sends cold outreach email to test inbox |
-| **Gorq API** | All agents use `llama-3.3-70b-versatile` (free tier, cloud-based) |
----
-
-## 🔗 Live Proof — Real Actions Taken
-
-| What | Link | Who did it |
-|------|------|------------|
-| GitHub Pull Request | [PR #34 — Initial landing page](https://github.com/HaiderRasoolQadri/launchmind/pull/34) | Engineer Agent |
-| GitHub Issue | [Issue #33](https://github.com/HaiderRasoolQadri/launchmind/issues/33) | Engineer Agent |
-| HTML Landing Page | [`index.html` on agent-landing-page branch](https://github.com/HaiderRasoolQadri/launchmind/blob/agent-landing-page-1775900586/index.html) | Engineer Agent |
-| QA PR Comments | [View on PR #34](https://github.com/HaiderRasoolQadri/launchmind/pull/34) | QA Agent |
-
-![alt text](image.png)
----
-
-## Setup Instructions
-
-### 1. Clone the repository
-```bash
-git clone https://github.com/HaiderRasoolQadri/launchmind.git
-cd launchmind
+```sh
+python -m unittest discover -v
 ```
 
-### 2. Install dependencies
-```bash
-pip install -r requirements.txt
-```
+The suite exercises the five agents with scripted Groq responses, tests the SDK against a mock transport, and simulates publication failures. It requires no network access after installation.
 
-### 3. Set environment variables
-Copy `.env.example` to `.env` and fill in your keys:
-```bash
-copy .env.example .env
-```
-```
-GITHUB_TOKEN=your_github_pat_here
-GITHUB_REPO=HaiderRasoolQadri/launchmind
-GITHUB_EMAIL=agent@launchmind.ai
-SLACK_BOT_TOKEN=xoxb-your-token
-SENDGRID_API_KEY=SG.your-key
-SENDGRID_FROM_EMAIL=your@email.com
-SENDGRID_TO_EMAIL=your@email.com
-GROQ_API_KEY=gsk_your_groq_key_here
-```
+### Generate a local draft
 
-### 4. Run the system
-```bash
+Copy [.env.example](.env.example) to `.env` if you do not already have one. In PowerShell, use `Copy-Item .env.example .env`. Set `GROQ_API_KEY`. The remaining integration credentials are optional for drafts.
+
+```sh
 python main.py
+python main.py --idea "Grow, a gardening planner for people with small balconies"
 ```
 
----
-## 🔄 Feedback Loops Demonstrated
+Each command starts a new run. Draft mode sends the idea and generated content to Groq and uses your API quota. It makes no GitHub, SendGrid or Slack requests. The default example is TutorConnect.
 
-This run showed **3 real feedback loops**:
+A successful draft produces four files in `drafts/<run_id>/`, which Git ignores.
 
-| Loop | From | To | Reason |
-|------|------|----|--------|
-| 1 | CEO | Product Agent | Output incomplete — missing user stories |
-| 2 | CEO | Product Agent | Output lacking market analysis and revenue model |
-| 3 | CEO → QA → Engineer | Engineer Agent | QA failed — HTML issues found |
+| File | What to inspect |
+| --- | --- |
+| `product_spec.json` | Approved product name, value proposition, personas, five features and user stories |
+| `index.html` | Open in your browser. The main link takes you to the feature cards. |
+| `marketing_result.json` | Tagline, description, email subject and body, and three social drafts |
+| `qa_result.json` | Overall verdict, issues and reviewer comments |
 
-> This is the dynamic decision-making — CEO used LLM reasoning to evaluate each output before deciding next action.
----
+The default `GROQ_MODEL` is `openai/gpt-oss-120b`. If you use another model, choose one that supports text and JSON object responses. Groq [retired the previous Llama default for free and developer accounts](https://console.groq.com/docs/deprecations). See the [current model catalog](https://console.groq.com/docs/models).
 
-## 👥 Group Members
+## How a launch works
 
-| Name | Agent | Responsibility |
-|------|-------|---------------|
-| Haider Rasool Qadri | CEO Agent + Engineer Agent | Orchestration, GitHub integration, HTML generation |
-| Talha Aslam | Product Agent + Marketing Agent | Product spec, email, Slack, social copy |
-| Muhammad Ahmer | QA Agent | HTML + copy review, PR comments, pass/fail verdict |
+```mermaid
+flowchart TD
+    A[Startup idea] --> B[CEO assigns tasks]
+    B --> C[Product drafts a brief]
+    C --> D{CEO approves?}
+    D -->|Revise up to twice| C
+    D -->|Yes| E[Approved spec version]
+    E --> F[Engineer generates markup]
+    E --> G[Marketing drafts copy]
+    F --> H[Static checks and QA]
+    G --> H
+    H -->|One targeted revision| I[Responsible agent or agents]
+    I --> H
+    H -->|Checks pass| J[Save local draft]
+    J -->|Only with --publish| K[GitHub PR and reviews]
+    K --> L[SendGrid email]
+    L --> M[Slack announcement and summary]
+    D -->|Budget exhausted| N[Stop]
+    H -->|Unresolved issues| N
+```
 
----
+The CEO calls agents synchronously. Each run has an isolated [message bus](message_bus.py) with message IDs, parent IDs, timestamps and a run ID. The diagram shows dependencies. Engineering and Marketing execute in sequence.
 
-## Tech Stack
-- **LLM:** Groq API + `llama-3.3-70b-versatile` (cloud, free tier)
-- **Language:** Python 3.12.3
-- **Message Bus:** Shared Python dictionary
-- **GitHub API:** Direct HTTP calls via `requests`
-- **Slack API:** Block Kit via `chat.postMessage`
-- **Email:** SendGrid free tier
+### Phase 1 changes
 
----
+- Product returns drafts to the CEO. Only the approved version goes to both creators and QA. Rejected versions cannot remain in a shared queue.
+- Pydantic validates model responses. An empty, malformed, or truncated answer blocks publishing. No fallback can silently approve a draft.
+- Engineering generates an HTML fragment. The renderer checks its structure, feature headings, product name and working internal link before adding a fixed page shell and CSS. It rejects scripts, extra attributes and external links.
+- QA receives the full page and all marketing drafts. A failed required check overrides a model's passing verdict. Revisions include the previous artifact and issues, and only the responsible creator regenerates it.
+- Publishing reuses the reviewed page and email. Requests have timeouts, keep certificate verification enabled and stop on failure. Emails use the SendGrid HTTP API with plain text. The console omits credentials, recipient addresses and generated email content.
+- The CLI returns a nonzero exit code when generation, review, local saving or publishing fails. A rejected review never produces a success announcement.
 
-## ⚡ Key Highlights
+## Optional live publishing
 
-- ✅ **Free LLM** — runs on Groq free tier (`llama-3.3-70b-versatile`)
-- ✅ **Real GitHub PR** opened by agent — not simulated
-- ✅ **Real email** delivered to inbox via SendGrid
-- ✅ **Real Slack messages** posted using Block Kit
-- ✅ **Multiple feedback loops** — CEO sent 2 revision requests to Product Agent, and 1 revision request to Engineer Agent via QA verdict
-- ✅ **Structured JSON messages** — every agent communication is traceable
-- ✅ **Full message log** — complete conversation history printed at runtime
+**This command creates real external artifacts and sends messages.** Use a dedicated test repository, an authorized inbox and a Slack channel where your bot can post.
 
-> *"Built entirely by autonomous AI agents. No human did any of the startup work manually."*
+| Variable | Purpose |
+| --- | --- |
+| `GITHUB_REPO` | Your own `owner/repository` with an existing default branch |
+| `GITHUB_TOKEN` | Token scoped to that repository with contents, issues and pull requests write access |
+| `GITHUB_EMAIL` | Optional commit author address |
+| `SENDGRID_API_KEY` | API key with mail sending access |
+| `SENDGRID_FROM_EMAIL` | Verified sender |
+| `SENDGRID_TO_EMAIL` | One authorized recipient |
+| `SLACK_BOT_TOKEN` | Bot token with message posting access |
+| `SLACK_CHANNEL` | Channel ID or name, defaults to `#launches` |
+
+```sh
+python main.py --idea "Grow, a gardening planner for people with small balconies" --publish
+```
+
+This generates a **new** draft, runs all checks, saves it locally, then publishes automatically if approved. It does not publish a previous draft. The workflow creates a branch, commits `index.html`, opens an issue and linked PR, and posts two QA comments. It then submits the email to SendGrid and posts an announcement and summary to Slack. SendGrid acceptance does not establish inbox delivery. Check [SendGrid trial and pricing details](https://www.twilio.com/en-us/products/email-api/pricing) before live use.
+
+If publication stops, inspect the confirmed actions printed by the CLI and check the remote services before retrying. Previously completed actions are not rolled back. A new invocation can create duplicate artifacts or messages.
+
+## Scope and limitations
+
+The output is a static page preview. LaunchMind does not merge PRs, deploy a website, implement a backend, collect signups, or post to social networks. Semantic review still depends on the model. The message history is in memory for one run. There is no persistent resume or human approval dashboard.
+
+## Original course demonstration
+
+These artifacts document the original run before the Phase 1 fixes.
+
+- [Issue #33](https://github.com/HaiderRasoolQadri/launchmind/issues/33)
+- [PR #34 and the original QA comments](https://github.com/HaiderRasoolQadri/launchmind/pull/34)
+- [Generated landing page source](https://github.com/HaiderRasoolQadri/launchmind/blob/agent-landing-page-1775900586/index.html)
+
+![Original TutorConnect Slack announcement and launch summary](image.png)
+
+## Course team
+
+| Name | Original responsibilities |
+| --- | --- |
+| Haider Rasool Qadri | CEO and Engineer agents, orchestration, GitHub integration and HTML generation |
+| Talha Aslam | Product and Marketing agents, product specification, email, Slack and social copy |
+| Muhammad Ahmer | QA agent, HTML and copy review, PR comments and verdicts |
