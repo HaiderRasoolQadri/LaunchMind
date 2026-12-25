@@ -11,11 +11,11 @@ from unittest.mock import patch
 
 from groq import GroqError
 
-import main
-from run_history import History, HistoryError, Launch
-from tests.test_publishing import CONFIG, responses
-from tests.test_workflow import (
-    APPROVED, COPY, COPY_OK, HTML_OK, NORMAL, PAGE, PLAN, REJECTED, SPEC, completion,
+from launchmind import cli, workflow
+from launchmind.run_history import History, HistoryError, Launch
+from tests.fixtures import (
+    APPROVED, CONFIG, COPY, COPY_OK, HTML_OK, NORMAL, PAGE, PLAN, REJECTED, SPEC,
+    completion, responses,
 )
 
 
@@ -23,10 +23,10 @@ class HistoryTests(TestCase):
     def setUp(self):
         self.enterContext(chdir(self.enterContext(TemporaryDirectory())))
         self.enterContext(patch.dict(os.environ, {"GROQ_API_KEY": "private-test-key"}, clear=True))
-        self.enterContext(patch("main.load_dotenv"))
-        self.http = self.enterContext(patch("publishing.requests.request",
+        self.enterContext(patch("launchmind.cli.load_dotenv"))
+        self.http = self.enterContext(patch("launchmind.publishing.requests.request",
                                             side_effect=AssertionError("Unexpected publication")))
-        sdk = self.enterContext(patch("llm_utils.Groq"))
+        sdk = self.enterContext(patch("launchmind.llm_utils.Groq"))
         self.create = sdk.return_value.__enter__.return_value.chat.completions.create
 
     def cli(self, *args, answers=(), code=0):
@@ -36,7 +36,7 @@ class HistoryTests(TestCase):
         ]
         output = StringIO()
         with redirect_stdout(output):
-            actual = main.main(list(args))
+            actual = cli.main(list(args))
         self.assertEqual(actual, code, output.getvalue())
         return output.getvalue()
 
@@ -173,7 +173,7 @@ class HistoryTests(TestCase):
         self.http.assert_not_called()
 
     def test_save_failure_can_resume_without_groq_and_preserves_existing_edits(self):
-        with patch("main.save_draft", side_effect=OSError):
+        with patch("launchmind.workflow.save_draft", side_effect=OSError):
             self.cli("--idea", "Grow", answers=NORMAL, code=1)
         run = self.load()
         self.assertEqual((run.status, run.stage), ("failed", "save"))
@@ -181,11 +181,11 @@ class HistoryTests(TestCase):
         self.cli("--resume", run.run_id)
         self.create.assert_not_called()
         result = self.load().model_dump()
-        folder = main.save_draft(result)
+        folder = workflow.save_draft(result)
         edited = folder / "index.html"
         edited.write_text("local edit", encoding="utf-8")
         with self.assertRaises(FileExistsError):
-            main.save_draft(result)
+            workflow.save_draft(result)
         self.assertEqual(edited.read_text(encoding="utf-8"), "local edit")
 
     def test_publish_records_receipts_but_never_replays_writes(self):
@@ -214,7 +214,7 @@ class HistoryTests(TestCase):
         for options in (["--resume", "x", "--publish"], ["--revise", "x"],
                         ["--target", "marketing"], ["--idea", "x", "--history"]):
             with self.subTest(options=options), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
-                main.main(options)
+                cli.main(options)
         self.create.assert_not_called()
 
     def test_outdated_writer_cannot_replace_a_later_checkpoint(self):

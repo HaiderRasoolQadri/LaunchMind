@@ -2,7 +2,7 @@
 
 from pydantic import Field, field_validator
 
-from llm_utils import Response, generate
+from launchmind.llm_utils import Response, generate
 
 
 class Persona(Response):

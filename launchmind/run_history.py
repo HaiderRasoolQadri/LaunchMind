@@ -1,4 +1,4 @@
-"""Local CLI and dashboard checkpoints. Each transaction saves a complete run snapshot."""
+"""Shared SQLite history. Each transaction saves a complete run snapshot."""
 
 import sqlite3
 from datetime import datetime, timezone

@@ -67,15 +67,15 @@ For example, try “Grow, a gardening planner that helps apartment residents cho
 
 ## Agent workflow
 
-The dashboard and command line share a Python coordinator. It uses [Groq](llm_utils.py) for model inference, Pydantic for structured responses and SQLite for recovery. Python code controls which agent runs, how often it can retry and when the workflow must stop.
+The dashboard and command line share a [Python workflow](launchmind/workflow.py). It uses [Groq](launchmind/llm_utils.py) for model inference, Pydantic for structured responses and SQLite for recovery. Python code controls which agent runs, how often it can retry and when the workflow must stop.
 
 | Agent | Responsibility |
 | --- | --- |
-| [CEO](agents/ceo_agent.py) | Plans the launch, reviews the product brief and marketing copy, and routes revisions. |
-| [Product](agents/product_agent.py) | Defines the audience, priorities and user stories. Revises the brief when the CEO identifies gaps. |
-| [Engineer](agents/engineer_agent.py) | Generates restricted HTML from the approved brief. A renderer validates the structure and adds the page layout and styles. |
-| [Marketing](agents/marketing_agent.py) | Uses the same brief to write the product description, email and three social posts. |
-| [QA](agents/qa_agent.py) | Checks the page and copy separately, combines findings with the CEO's objections and returns a verdict. |
+| [CEO](launchmind/agents/ceo_agent.py) | Plans the launch, reviews the product brief and marketing copy, and routes revisions. |
+| [Product](launchmind/agents/product_agent.py) | Defines the audience, priorities and user stories. Revises the brief when the CEO identifies gaps. |
+| [Engineer](launchmind/agents/engineer_agent.py) | Generates restricted HTML from the approved brief. A renderer validates the structure and adds the page layout and styles. |
+| [Marketing](launchmind/agents/marketing_agent.py) | Uses the same brief to write the product description, email and three social posts. |
+| [QA](launchmind/agents/qa_agent.py) | Checks the page and copy separately, combines findings with the CEO's objections and returns a verdict. |
 
 ```mermaid
 flowchart TD
@@ -97,7 +97,7 @@ flowchart TD
     M --> N[Slack updates]
 ```
 
-The agents run sequentially. Each launch has its own [message bus](message_bus.py). Messages include a run ID, sender, recipient, timestamp and parent message ID, so a reviewer can trace an output back to the request that produced it.
+The agents run sequentially. Each launch has its own [message bus](launchmind/message_bus.py). Messages include a run ID, sender, recipient, timestamp and parent message ID, so a reviewer can trace an output back to the request that produced it.
 
 The product brief can go through two automatic revisions. The page and marketing copy share one additional revision round. The page renderer checks the product name, feature headings and internal link, and rejects scripts and unexpected attributes. A failed required check overrides a model's passing verdict. Empty, malformed or truncated responses block publication.
 
@@ -115,7 +115,7 @@ The [Python server](dashboard.py) listens on `127.0.0.1`. The [interface](dashbo
 
 ## Command line
 
-Run [main.py](main.py) from the repository root to share history with the dashboard. Choose one of these commands to generate a new draft through Groq. The first uses the default TutorConnect idea. The second supplies a custom idea.
+Run the [command line](launchmind/cli.py) with `python main.py` from the repository root to share history with the dashboard. Choose one of these commands to generate a new draft through Groq. The first uses the default TutorConnect idea. The second supplies a custom idea.
 
 ```sh
 python main.py
@@ -152,16 +152,16 @@ Every revision goes through QA. If the original brief never passed review, choos
 
 ### Storage and privacy
 
-[Run history](run_history.py) uses SQLite to save checkpoints in `.launchmind/history.sqlite3`. It records the idea, model, agent messages, intermediate work, review decisions, timing and publication receipts. Version checks prevent an older process from overwriting a newer checkpoint.
+[Run history](launchmind/run_history.py) uses SQLite to save checkpoints in `.launchmind/history.sqlite3`. It records the idea, model, agent messages, intermediate work, review decisions, timing and publication receipts. Version checks prevent an older process from overwriting a newer checkpoint.
 
-- History inspection and the demo work offline. Generation and revisions use the configured [Groq client](llm_utils.py).
+- History inspection and the demo work offline. Generation and revisions use the configured [Groq client](launchmind/llm_utils.py).
 - The CLI stores history and drafts under its working directory. The dashboard uses the repository root. Avoid editing the same run from both interfaces at once.
 - Git ignores `.env`, `.launchmind/` and `drafts/`. The database and generated files are unencrypted. Keep private data out of prompts and treat full JSON exports as private.
 - If a draft folder contains edited files, LaunchMind stops before overwriting them. Older drafts without a checkpoint can still be opened as files but cannot be resumed.
 
 ## Optional publishing
 
-**Live publishing creates external records and sends messages.** Check the repository, recipient and Slack channel before enabling it. Both interfaces use the same [publisher](publishing.py), with different approval rules.
+**Live publishing creates external records and sends messages.** Check the repository, recipient and Slack channel before enabling it. Both interfaces use the same [publisher](launchmind/publishing.py), with different approval rules.
 
 | Interface | How publication starts |
 | --- | --- |

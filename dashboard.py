@@ -13,14 +13,13 @@ from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 
-import publishing
-from agents.ceo_agent import revise
-from llm_utils import current_model
-from main import generate_draft, publish_run, save_draft
-from run_history import History, HistoryError, Launch
+from launchmind import PROJECT_ROOT, publishing
+from launchmind.agents.ceo_agent import revise
+from launchmind.llm_utils import current_model
+from launchmind.run_history import History, HistoryError, Launch
+from launchmind.workflow import generate_draft, publish_run, save_draft
 
-ROOT = Path(__file__).resolve().parent
-STATIC = ROOT / "dashboard"
+STATIC = PROJECT_ROOT / "dashboard"
 ASSETS = {
     "/": "index.html", "/app.js": "app.js", "/app.css": "app.css",
     "/agents.png": "agents.png", "/books.png": "books.png",
@@ -268,8 +267,8 @@ if __name__ == "__main__":
     parser.add_argument("--allow-publish", action="store_true",
                         help="Enable live publication after approval and typed confirmation")
     args = parser.parse_args()
-    os.chdir(ROOT)
-    load_dotenv(ROOT / ".env")
+    os.chdir(PROJECT_ROOT)
+    load_dotenv(PROJECT_ROOT / ".env")
     with make_server(args.port, allow_publish=args.allow_publish) as server:
         print(f"LaunchMind at http://127.0.0.1:{server.server_port}", flush=True)
         try:

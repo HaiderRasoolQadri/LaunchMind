@@ -1,4 +1,4 @@
-"""External writes for approved launches. Do not retry potentially delivered writes."""
+"""Publish reviewed drafts to GitHub, SendGrid and Slack without replaying writes."""
 
 import base64
 import os

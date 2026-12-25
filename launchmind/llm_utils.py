@@ -1,4 +1,4 @@
-"""Shared model client and validation boundary for the five agents."""
+"""Groq client and response validation shared by the five agents."""
 
 import json
 import os

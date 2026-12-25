@@ -2,7 +2,7 @@
 
 from pydantic import Field
 
-from llm_utils import Response, generate
+from launchmind.llm_utils import Response, generate
 
 
 class SocialPosts(Response):

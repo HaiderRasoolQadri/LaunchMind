@@ -13,9 +13,8 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from dashboard import make_server
-from run_history import History
-from tests.test_publishing import CONFIG, responses
-from tests.test_workflow import NORMAL, completion
+from launchmind.run_history import History
+from tests.fixtures import CONFIG, NORMAL, completion, responses
 
 
 class DashboardTests(TestCase):
@@ -23,9 +22,9 @@ class DashboardTests(TestCase):
         self.enterContext(chdir(self.enterContext(TemporaryDirectory())))
         self.enterContext(redirect_stdout(StringIO()))
         self.enterContext(patch.dict(os.environ, CONFIG, clear=True))
-        self.http = self.enterContext(patch("publishing.requests.request"))
+        self.http = self.enterContext(patch("launchmind.publishing.requests.request"))
         self.http.side_effect = AssertionError("Unexpected external request")
-        sdk = self.enterContext(patch("llm_utils.Groq"))
+        sdk = self.enterContext(patch("launchmind.llm_utils.Groq"))
         self.generate = sdk.return_value.__enter__.return_value.chat.completions.create
         self.answers(NORMAL)
         self.server = self.enterContext(make_server(0))

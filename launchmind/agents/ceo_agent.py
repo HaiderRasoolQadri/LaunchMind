@@ -3,10 +3,10 @@
 from copy import deepcopy
 from time import monotonic
 
-from agents import engineer_agent, marketing_agent, product_agent, qa_agent
-from llm_utils import InvalidOutput, Response, current_model, generate
-from message_bus import MessageBus
-from run_history import HistoryError, Launch
+from launchmind.agents import engineer_agent, marketing_agent, product_agent, qa_agent
+from launchmind.llm_utils import InvalidOutput, Response, current_model, generate
+from launchmind.message_bus import MessageBus
+from launchmind.run_history import HistoryError, Launch
 
 MAX_PRODUCT_REVISIONS = 2
 MAX_QA_REVISIONS = 1

@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from llm_utils import Response, generate
+from launchmind.llm_utils import Response, generate
 
 
 class Review(Response):

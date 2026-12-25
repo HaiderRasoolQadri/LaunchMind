@@ -1,4 +1,4 @@
-"""Synchronous, per-run message bus. There is no shared backlog across launches."""
+"""Synchronous message bus with a separate log for each launch."""
 
 from copy import deepcopy
 from datetime import datetime, timezone

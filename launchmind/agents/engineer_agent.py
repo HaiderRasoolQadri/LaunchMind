@@ -4,7 +4,7 @@ import json
 from html import escape
 from xml.etree import ElementTree as ET
 
-from llm_utils import ask_groq
+from launchmind.llm_utils import ask_groq
 
 
 STYLE = """

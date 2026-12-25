@@ -6,69 +6,29 @@ from contextlib import chdir, redirect_stdout
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
 import httpx
 from groq import Groq
 
-import main
-from agents import ceo_agent
-from agents.engineer_agent import render_page
-from llm_utils import DEFAULT_MODEL
-from message_bus import MessageBus
-
-
-PLAN = {"product_focus": "plan gardens", "engineer_focus": "highlight crops",
-        "marketing_focus": "reach gardeners"}
-APPROVED = {"acceptable": True, "reason": "Complete", "revision_needed": None}
-REJECTED = {"acceptable": False, "reason": "Incomplete", "revision_needed": "Add seasons"}
-SPEC = {
-    "product_name": "Grow",
-    "value_proposition": "Plan a garden",
-    "personas": [
-        {"name": "Jo", "role": "gardener", "pain_point": "Small plot"},
-        {"name": "Sue", "role": "helper", "pain_point": "Poor timing"},
-    ],
-    "features": [{"name": f"Crop {n}", "description": "Care guide", "priority": n}
-                 for n in range(1, 6)],
-    "user_stories": ["Plan beds", "Track seasons", "Share a garden"],
-}
-PAGE = (
-    '<main><header><h1>Grow your garden</h1><p>Plan beds</p>'
-    '<a href="#features">Explore features</a></header><section id="features">'
-    + "".join(f"<article><h2>Crop {n}</h2><p>Care guide</p></article>" for n in range(1, 6))
-    + "</section></main>"
+from launchmind import cli
+from launchmind.agents import ceo_agent
+from launchmind.agents.engineer_agent import render_page
+from launchmind.llm_utils import DEFAULT_MODEL
+from launchmind.message_bus import MessageBus
+from tests.fixtures import (
+    APPROVED, COPY, COPY_OK, HTML_OK, NORMAL, PAGE, PLAN, REJECTED, SPEC, completion,
 )
-COPY = {
-    "tagline": "Grow in every season",
-    "description": "Plan your beds. See what to plant today.",
-    "email_subject": "Get started with Grow",
-    "email_body": "Reply for early access to Grow.",
-    "social_posts": {"twitter": "Plan a garden", "linkedin": "Grow food", "instagram": "Plant today"},
-}
-HTML_OK = {"verdict": "pass", "issues": [], "comment": "All features covered",
-           "headline_matches": True, "features_mentioned": True, "has_cta_button": True}
-COPY_OK = {"verdict": "pass", "issues": [], "comment": "Looks good",
-           "tagline_compelling": True, "has_clear_cta": True, "tone_appropriate": True}
-NORMAL = [PLAN, SPEC, APPROVED, PAGE, COPY, APPROVED, HTML_OK, COPY_OK]
-
-
-def completion(content, finish="stop"):
-    if not isinstance(content, str):
-        content = json.dumps(content)
-    message = SimpleNamespace(content=content)
-    return SimpleNamespace(choices=[SimpleNamespace(finish_reason=finish, message=message)])
 
 
 class WorkflowTests(TestCase):
     def setUp(self):
         self.enterContext(patch.dict(os.environ, {"GROQ_API_KEY": "offline"}, clear=True))
-        self.enterContext(patch("main.load_dotenv"))
-        self.http = self.enterContext(patch("publishing.requests.request",
+        self.enterContext(patch("launchmind.cli.load_dotenv"))
+        self.http = self.enterContext(patch("launchmind.publishing.requests.request",
                                             side_effect=AssertionError("Unexpected publish")))
-        self.sdk = self.enterContext(patch("llm_utils.Groq"))
+        self.sdk = self.enterContext(patch("launchmind.llm_utils.Groq"))
         self.create = self.sdk.return_value.__enter__.return_value.chat.completions.create
 
     def simulate(self, answers):
@@ -168,7 +128,7 @@ class WorkflowTests(TestCase):
     def test_cli_draft_has_no_external_writes(self):
         self.create.side_effect = [completion(item) for item in NORMAL]
         with TemporaryDirectory() as folder, chdir(folder), redirect_stdout(StringIO()):
-            self.assertEqual(main.main(["--idea", "Grow"]), 0)
+            self.assertEqual(cli.main(["--idea", "Grow"]), 0)
             draft, = Path("drafts").iterdir()
             self.assertIn("<title>Grow</title>", (draft / "index.html").read_text(encoding="utf-8"))
             self.assertEqual(json.loads((draft / "marketing_result.json").read_bytes()), COPY)
@@ -195,7 +155,7 @@ class SDKTests(TestCase):
             return Groq(http_client=httpx.Client(transport=httpx.MockTransport(handler)), **kwargs)
 
         with patch.dict(os.environ, {"GROQ_API_KEY": "offline", "GROQ_MODEL": "test-model"}, clear=True), \
-                patch("llm_utils.Groq", side_effect=client):
+                patch("launchmind.llm_utils.Groq", side_effect=client):
             result = ceo_agent.run("Grow")
         self.assertEqual(result["status"], "failed")
         self.assertIn("401", result["error"])
