@@ -237,12 +237,8 @@ The [test suite](tests/) uses scripted Groq responses, simulated external servic
 | The dashboard has no login. History is local and unencrypted. | Add authenticated workspaces, access controls, retention settings and protected storage before supporting shared use. |
 | A partial publication can leave a pull request open or an email already sent. | Reconcile saved receipts with provider records and offer recovery for individual actions that can be safely retried. |
 
-## Course project and contributors
+## Course project
 
-LaunchMind began as an MS Agentic AI course project. The [original submission](https://github.com/HaiderRasoolQadri/launchmind/tree/9dbc9118fcc03475b0a354c8dff8ecbae6870317) demonstrated TutorConnect. Its [issue](https://github.com/HaiderRasoolQadri/launchmind/issues/33), [pull request and QA comments](https://github.com/HaiderRasoolQadri/launchmind/pull/34), [landing page source](https://github.com/HaiderRasoolQadri/launchmind/blob/agent-landing-page-1775900586/index.html) and [Slack screenshot](docs/images/tutorconnect-slack.png) document that original run.
+LaunchMind began as a team project for an MS Agentic AI course. **Haider Rasool Qadri** developed the CEO and Engineer agents and implemented the workflow orchestration, GitHub integration and HTML generation.
 
-| Contributor | Original responsibilities |
-| --- | --- |
-| Haider Rasool Qadri | CEO and Engineer agents, orchestration, GitHub integration and HTML generation |
-| Talha Aslam | Product and Marketing agents, product specification, email, Slack and social copy |
-| Muhammad Ahmer | QA agent, HTML and copy review, PR comments and verdicts |
+The [original submission](https://github.com/HaiderRasoolQadri/launchmind/tree/9dbc9118fcc03475b0a354c8dff8ecbae6870317) demonstrated TutorConnect. Its [issue](https://github.com/HaiderRasoolQadri/launchmind/issues/33), [pull request and QA comments](https://github.com/HaiderRasoolQadri/launchmind/pull/34), [landing page source](https://github.com/HaiderRasoolQadri/launchmind/blob/agent-landing-page-1775900586/index.html) and [Slack screenshot](docs/images/tutorconnect-slack.png) document that original run.
