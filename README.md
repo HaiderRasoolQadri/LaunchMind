@@ -2,7 +2,14 @@
 
 LaunchMind turns a startup idea into a product brief, a static landing page, and marketing drafts. Five Python agents share the work. The default command saves reviewed files locally. **Publishing is opt-in.**
 
-This branch contains the Phase 1 reliability and security fixes for our MS Agentic AI course project. [The original submission](https://github.com/HaiderRasoolQadri/launchmind/tree/9dbc9118fcc03475b0a354c8dff8ecbae6870317) used TutorConnect, a mobile app for finding local tutors.
+LaunchMind began as an MS Agentic AI course project. [The original submission](https://github.com/HaiderRasoolQadri/launchmind/tree/9dbc9118fcc03475b0a354c8dff8ecbae6870317) used TutorConnect, a mobile app for finding local tutors.
+
+## Upgrading from the course version
+
+1. Activate your Python 3.12 environment and run `python -m pip install -r requirements.txt` to update the dependencies.
+2. Keep your existing `.env`. Compare it with [.env.example](.env.example) and add any missing settings. Leave `GROQ_MODEL` unset to use the new default.
+3. Run `python -m unittest discover -v` to check the installation offline.
+4. Check any scripts that call `python main.py`. They now save local drafts. Only add [`--publish`](#optional-live-publishing) when you intend to create GitHub artifacts, send email and post to Slack.
 
 ## Quick start
 
