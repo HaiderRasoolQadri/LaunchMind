@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>LaunchMind · Overview</title>
+    <link rel="stylesheet" href="/app.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap topbar">
+        <a class="brand" href="#overview" aria-label="LaunchMind overview">
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M1 17.7 37 3 22.2 39 17 23 32.5 7.5 12.7 21.4Z" fill="#5AF2D0" />
+            <path d="M3.4 34.5 7 25.8l5.3 1.9 1.8 5.1-9.2 3.7 5.3-6.7Z" fill="#43C7F0" /></svg
+          >LaunchMind</a
+        >
+        <nav id="nav" aria-label="Primary"></nav>
+        <div class="right tools">
+          <button id="status" class="status-link" data-action="connections">
+            <i></i>System online
+          </button>
+          <button class="primary" data-action="new"><span data-icon="plus"></span>New launch</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="main" aria-live="off"><div class="loading">Opening workspace…</div></main>
+    <dialog id="modal" aria-labelledby="modal-title"></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
