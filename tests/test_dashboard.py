@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from dashboard import make_server
+from launchmind.dashboard.server import make_server
 from launchmind.run_history import History
 from tests.fixtures import CONFIG, NORMAL, completion, responses
 
@@ -92,6 +92,16 @@ class DashboardTests(TestCase):
         self.http.assert_not_called()
         self.generate.assert_not_called()
 
+    def test_bundled_assets_resolve_without_exposing_project_files(self):
+        # The server runs in a temporary working directory, like an external launcher.
+        self.assertIn(b"/agents.png", self.request("/app.css"))
+        for path in ("/agents.png", "/books.png"):
+            with self.subTest(path=path):
+                self.assertTrue(self.request(path).startswith(b"\x89PNG\r\n\x1a\n"))
+        for path in ("/server.py", "/docs/artwork.md", "/launchmind/dashboard/server.py"):
+            with self.subTest(path=path):
+                self.request(path, status=404)
+
     def test_refuse_untrusted_or_invalid_requests_before_creating_a_run(self):
         self.request("/api/workspace", Host="external.invalid", status=403)
         for headers in ({"Origin": "https://external.invalid"}, {"X-LaunchMind": ""},
@@ -157,7 +167,7 @@ class DashboardTests(TestCase):
 
     def test_active_job_blocks_overlapping_launches(self):
         release = threading.Event()
-        with patch("dashboard.generate_draft", side_effect=lambda *_: release.wait(4)):
+        with patch("launchmind.dashboard.server.generate_draft", side_effect=lambda *_: release.wait(4)):
             try:
                 result = self.request("/api/new", {"idea": "Grow"})
                 self.assertEqual(self.request("/api/workspace")["active"], result["id"])

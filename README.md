@@ -5,10 +5,10 @@
 LaunchMind lets founders and product teams review a proposed launch before sharing it. A coordinator assigns work, checks the product brief, and sends specific issues back to the agent that can fix them. For example, you can ask for a shorter outreach email and keep the landing page you already approved.
 
 <p align="center">
-  <img src="dashboard/agents.png" width="560" alt="The five LaunchMind agents, from left to right, CEO, Product, Engineer, Marketing and QA">
+  <img src="launchmind/dashboard/static/agents.png" width="560" alt="The five LaunchMind agents, from left to right, CEO, Product, Engineer, Marketing and QA">
 </p>
 
-[Quick start](#quick-start) · [Agent workflow](#agent-workflow) · [Dashboard](#dashboard) · [Command line](#command-line) · [Publishing](#optional-publishing) · [Limitations and future work](#limitations-and-future-work)
+[Quick start](#quick-start) · [Agent workflow](#agent-workflow) · [Dashboard](#dashboard) · [Command line](#command-line) · [Publishing](#optional-publishing) · [Project structure](#project-structure) · [Limitations and future work](#limitations-and-future-work)
 
 ## What a launch produces
 
@@ -53,7 +53,7 @@ python dashboard.py
 
 Open the [TutorConnect demo](http://127.0.0.1:8765/#overview/demo) and choose **Replay demo**. Pause the replay, select an agent, then expand the landing page. Once the run finishes, open **Review launch** to try approving the example or requesting changes.
 
-The demo uses [sample data](dashboard/example.json), a [sample page](dashboard/example.html) and simulated timings. It needs no credentials after installation. Review decisions stay in the browser and reset on replay or refresh. The example cannot be published.
+The demo uses [sample data](launchmind/dashboard/demo/tutorconnect.json), a [sample page](launchmind/dashboard/demo/tutorconnect.html) and simulated timings. It needs no credentials after installation. Review decisions stay in the browser and reset on replay or refresh. The example cannot be published.
 
 Press **Ctrl+C** to stop the server. If the default port is busy, run `python dashboard.py --port 8766` and open [the alternate address](http://127.0.0.1:8766/).
 
@@ -111,7 +111,7 @@ The product brief can go through two automatic revisions. The page and marketing
 
 For a generated draft, **Approve draft** records your decision locally. **Request changes** creates a separate run with your feedback and a link to the original. The original output files remain available for comparison.
 
-The [Python server](dashboard.py) listens on `127.0.0.1`. The [interface](dashboard/) uses HTML, CSS and JavaScript with [local artwork](dashboard/artwork.md) and requires no frontend build step. Landing pages open in a sandboxed frame.
+The [Python server](launchmind/dashboard/server.py) listens on `127.0.0.1`. The [interface](launchmind/dashboard/static/) uses HTML, CSS and JavaScript with [local artwork](docs/artwork.md) and requires no frontend build step. Landing pages open in a sandboxed frame.
 
 ## Command line
 
@@ -189,6 +189,36 @@ The publisher contacts three services in order.
 
 If publication stops, inspect the activity log or run `python main.py --show RUN_ID`. Each confirmed action has a receipt. A timeout can occur after a service has acted, so check the external services before starting another launch. LaunchMind blocks automatic replay of a publication attempt. Previously completed actions remain in place.
 
+## Project structure
+
+Run [main.py](main.py) or [dashboard.py](dashboard.py) from the repository root. Both entry points use the same [application package](launchmind/).
+
+```text
+launchmind/
+├── main.py                    CLI entry point
+├── dashboard.py               Dashboard entry point
+├── launchmind/
+│   ├── agents/                CEO, Product, Engineer, Marketing and QA
+│   ├── dashboard/
+│   │   ├── server.py          Local HTTP server and review controls
+│   │   ├── static/            Interface, styles, scripts and agent portraits
+│   │   └── demo/              TutorConnect example and illustration
+│   ├── cli.py                 Commands and arguments
+│   ├── workflow.py            Shared generation, saving and publication
+│   ├── llm_utils.py           Groq client and model response validation
+│   ├── message_bus.py         Agent messages and their relationships
+│   ├── run_history.py         SQLite checkpoints and run state
+│   └── publishing.py          GitHub, SendGrid and Slack clients
+├── tests/                     Offline tests and shared fixtures
+├── docs/                      Artwork notes and course screenshots
+├── .env.example               Configuration template
+├── .gitignore                 Local files excluded from Git
+├── requirements.txt           Pinned Python dependencies
+└── README.md                  Project guide
+```
+
+For a Python integration, import the coordinator with `from launchmind.agents import ceo_agent`. Calling `ceo_agent.run(idea)` directly keeps the run in memory unless you provide a checkpoint callback. The CLI and dashboard handle persistence automatically.
+
 ## Tests
 
 ```sh
@@ -209,7 +239,7 @@ The [test suite](tests/) uses scripted Groq responses, simulated external servic
 
 ## Course project and contributors
 
-LaunchMind began as an MS Agentic AI course project. The [original submission](https://github.com/HaiderRasoolQadri/launchmind/tree/9dbc9118fcc03475b0a354c8dff8ecbae6870317) demonstrated TutorConnect. Its [issue](https://github.com/HaiderRasoolQadri/launchmind/issues/33), [pull request and QA comments](https://github.com/HaiderRasoolQadri/launchmind/pull/34), [landing page source](https://github.com/HaiderRasoolQadri/launchmind/blob/agent-landing-page-1775900586/index.html) and [Slack screenshot](image.png) document that original run.
+LaunchMind began as an MS Agentic AI course project. The [original submission](https://github.com/HaiderRasoolQadri/launchmind/tree/9dbc9118fcc03475b0a354c8dff8ecbae6870317) demonstrated TutorConnect. Its [issue](https://github.com/HaiderRasoolQadri/launchmind/issues/33), [pull request and QA comments](https://github.com/HaiderRasoolQadri/launchmind/pull/34), [landing page source](https://github.com/HaiderRasoolQadri/launchmind/blob/agent-landing-page-1775900586/index.html) and [Slack screenshot](docs/images/tutorconnect-slack.png) document that original run.
 
 | Contributor | Original responsibilities |
 | --- | --- |
