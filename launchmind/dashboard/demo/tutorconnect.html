@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TutorConnect</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scrollbar-width: thin;
+        scrollbar-color: #c2bae6 #f7f6ff;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        margin: 0;
+        color: #201946;
+        font:
+          500 clamp(12px, 1.85vw, 17px) / 1.5 'Segoe UI',
+          Arial,
+          sans-serif;
+      }
+      nav,
+      .hero,
+      section {
+        padding: 0 6.4vw;
+      }
+      nav {
+        height: 8.8vw;
+        min-height: 50px;
+        max-height: 86px;
+        display: flex;
+        align-items: center;
+        gap: 3.5vw;
+        background: #fff;
+      }
+      nav a {
+        font-size: 0.9em;
+        font-weight: 600;
+      }
+      nav strong {
+        display: flex;
+        align-items: center;
+        gap: 0.65vw;
+        margin-right: auto;
+        font-size: 1.35em;
+        letter-spacing: -0.055em;
+      }
+      nav svg {
+        width: 1.65em;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      .hero {
+        display: flex;
+        align-items: center;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding-block: 5vw 5.7vw;
+        background: linear-gradient(109deg, #f7f6ff 0%, #eeebff 62%, #e9e4ff);
+      }
+      .hero:before {
+        content: '';
+        position: absolute;
+        right: 4vw;
+        top: 5vw;
+        z-index: -1;
+        border: 1px solid #d3c8ff;
+        border-radius: 50%;
+        width: 35vw;
+        height: 35vw;
+        box-shadow:
+          0 0 0 3vw #e6deff66,
+          0 0 0 6vw #e8e0ff66;
+      }
+      .hero article {
+        width: 59%;
+      }
+      img {
+        position: absolute;
+        width: 37%;
+        right: 4%;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+      h1 {
+        letter-spacing: -0.06em;
+        font-weight: 750;
+        line-height: 1.04;
+        margin: 0;
+        font-size: 5.8vw;
+      }
+      em {
+        color: #7052e7;
+        font-style: normal;
+      }
+      p {
+        font-weight: 400;
+        max-width: 43vw;
+        margin: 1.9vw 0 2.4vw;
+        color: #544f6c;
+      }
+      .btn {
+        background: #6947e9;
+        color: #fff;
+        padding: 0.7em 1.3em;
+        display: inline-block;
+        border-radius: 0.65em;
+        font-weight: 600;
+        font-size: 0.93em;
+      }
+      .btn:hover {
+        background: #5033c3;
+      }
+      section {
+        padding-block: 4vw;
+      }
+      section h2 {
+        letter-spacing: -0.04em;
+        margin-top: 0;
+      }
+      section p {
+        max-width: 100%;
+        margin: 6px 0 18px;
+      }
+      #features {
+        background: #f6f5fc;
+      }
+      @media (max-width: 525px) {
+        nav a:not(.btn) {
+          display: none;
+        }
+        nav {
+          padding-right: 15vw;
+        }
+        nav strong {
+          font-size: 1.2em;
+        }
+        nav .btn {
+          white-space: nowrap;
+        }
+        h1 {
+          font-size: 5.5vw;
+        }
+        img {
+          width: 32%;
+          right: 11%;
+        }
+        .hero {
+          padding-block: 8vw;
+        }
+        p {
+          max-width: 49vw;
+        }
+        .btn {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 300px) {
+        nav,
+        .hero,
+        section {
+          padding-inline: 4vw;
+        }
+        nav strong {
+          font-size: 1.1em;
+        }
+        .btn {
+          padding: 0.7em 0.9em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <strong
+        ><svg viewBox="0 0 36 30" fill="#714FE7">
+          <path d="m1 10 17-8 17 8-17 8zM7 15v8q11 9 22 0v-8l-11 5zM33 13v9h2V12z" /></svg
+        >TutorConnect</strong
+      >
+      <a href="#how">How it works</a><a href="#features">Features</a
+      ><a class="btn" href="#how">Get started</a>
+    </nav>
+    <div class="hero">
+      <article>
+        <h1>Find the right tutor.<br /><em>Learn your way.</em></h1>
+        <p>
+          Connect with local tutors for one-on-one lessons tailored to your goals, schedule, and budget.
+        </p>
+        <a class="btn" href="#features">Explore features &nbsp; →</a>
+      </article>
+      <img src="/books.png" alt="Graduation cap, books and pencil" />
+    </div>
+    <section id="how">
+      <h2>How it works</h2>
+      <p>
+        Choose a subject, compare nearby tutors, and pick a time to meet. Build a learning plan together
+        after your first session.
+      </p>
+      <a class="btn" href="#features">See all features</a>
+    </section>
+    <section id="features">
+      <h2>Everything you need to start learning</h2>
+      <b>Local tutor search</b>
+      <p>Find a tutor who teaches your subject nearby.</p>
+      <b>Tutor profiles</b>
+      <p>Compare teaching experience and lesson rates.</p>
+      <b>Flexible booking</b>
+      <p>Choose a time around your school or work schedule.</p>
+      <b>Lesson reminders</b>
+      <p>Get a reminder before each lesson.</p>
+      <b>Progress tracking</b>
+      <p>Track topics covered and set your next goal.</p>
+      <a href="#top">Back to top ↑</a>
+    </section>
+  </body>
+</html>

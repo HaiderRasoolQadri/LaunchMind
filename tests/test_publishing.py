@@ -4,49 +4,27 @@ import json
 import os
 import ssl
 from base64 import b64decode
-from contextlib import redirect_stdout
+from contextlib import chdir, redirect_stdout
 from io import StringIO
+from tempfile import TemporaryDirectory
 from unittest import TestCase
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import requests
 
-import main
-import publishing
-from agents.ceo_agent import run
-from tests.test_workflow import COPY, NORMAL, completion
-
-CONFIG = {
-    "GROQ_API_KEY": "offline", "GITHUB_REPO": "local/example", "GITHUB_TOKEN": "offline",
-    "SENDGRID_API_KEY": "offline", "SENDGRID_FROM_EMAIL": "from@example.invalid",
-    "SENDGRID_TO_EMAIL": "to@example.invalid", "SLACK_BOT_TOKEN": "offline",
-}
-
-
-def response(status, **data):
-    return Mock(status_code=status, json=Mock(return_value=data))
-
-
-def responses():
-    return [
-        response(200, default_branch="trunk"),
-        response(200, object={"sha": "base"}),
-        response(201),
-        response(404),
-        response(201, commit={"sha": "commit"}),
-        response(201, number=1, html_url="https://github.com/local/example/issues/1"),
-        response(201, number=2, html_url="https://github.com/local/example/pull/2"),
-        response(201), response(201),  # Both QA comments
-        response(202), response(200, ok=True), response(200, ok=True),
-    ]
+from launchmind import cli, publishing
+from launchmind.agents.ceo_agent import run
+from launchmind.run_history import History
+from tests.fixtures import CONFIG, COPY, NORMAL, completion, response, responses
 
 
 class PublishingTests(TestCase):
     def setUp(self):
+        self.enterContext(chdir(self.enterContext(TemporaryDirectory())))
         self.enterContext(patch.dict(os.environ, CONFIG, clear=True))
-        self.enterContext(patch("main.load_dotenv"))
-        self.http = self.enterContext(patch("publishing.requests.request"))
-        sdk = self.enterContext(patch("llm_utils.Groq"))
+        self.enterContext(patch("launchmind.cli.load_dotenv"))
+        self.http = self.enterContext(patch("launchmind.publishing.requests.request"))
+        sdk = self.enterContext(patch("launchmind.llm_utils.Groq"))
         self.generate = sdk.return_value.__enter__.return_value.chat.completions.create
         self.generate.side_effect = [completion(answer) for answer in NORMAL]
         self.result = run("A gardening app called Grow")
@@ -99,7 +77,7 @@ class PublishingTests(TestCase):
         del os.environ["SENDGRID_TO_EMAIL"]
         self.generate.reset_mock()
         with redirect_stdout(StringIO()):
-            self.assertEqual(main.main(["--publish"]), 1)
+            self.assertEqual(cli.main(["--publish"]), 1)
         self.generate.assert_not_called()
         self.http.assert_not_called()
 
@@ -127,8 +105,15 @@ class PublishingTests(TestCase):
     def test_partial_publication_has_nonzero_exit_and_visible_receipts(self):
         self.http.side_effect = responses()[:10] + [response(200, ok=False)]
         output = StringIO()
-        with patch("main.run_ceo", return_value=self.result), patch("main.save_draft"), \
-                redirect_stdout(output):
-            self.assertEqual(main.main(["--publish"]), 1)
+        self.generate.side_effect = [completion(answer) for answer in NORMAL]
+        with redirect_stdout(output):
+            self.assertEqual(cli.main(["--publish"]), 1)
+            with History() as history:
+                saved = history.load(history.recent()[0]["id"])
+            self.assertEqual(saved.status, "publish_failed")
+            self.assertEqual(saved.receipts["email"], "accepted")
+            self.assertNotIn("announcement", saved.receipts)
+            self.assertEqual(cli.main(["--resume", saved.run_id]), 1)
+            self.assertEqual(self.http.call_count, 11)
         self.assertIn('"email": "accepted"', output.getvalue())
         self.assertNotIn("Published:", output.getvalue())

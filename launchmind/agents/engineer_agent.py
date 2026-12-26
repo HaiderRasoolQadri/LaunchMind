@@ -4,7 +4,7 @@ import json
 from html import escape
 from xml.etree import ElementTree as ET
 
-from llm_utils import ask_groq
+from launchmind.llm_utils import ask_groq
 
 
 STYLE = """
@@ -81,6 +81,6 @@ Data:
     try:
         page = render_page(source, payload["product_spec"])
     except ValueError as exc:
-        # Retain the bad draft only in memory for a targeted revision.
+        # Keep invalid markup as revision context only. Never render it as a page.
         return {"source": source, "html_preview": "", "issues": [str(exc)]}
     return {"source": source, "html_preview": page, "issues": []}

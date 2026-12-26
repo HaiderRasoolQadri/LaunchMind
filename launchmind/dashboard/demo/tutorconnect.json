@@ -1,0 +1,138 @@
+{
+  "run_id": "demo",
+  "idea": "A mobile app that connects students with local tutors for personalized learning.",
+  "model": "Example · Offline",
+  "stage": "done",
+  "status": "ready",
+  "spec_version": 1,
+  "product_attempts": 1,
+  "qa_attempts": 1,
+  "receipts": {},
+  "plan": {
+    "product_focus": "Define the students and tutors who will use the app.",
+    "engineer_focus": "Introduce the service and show how to get started.",
+    "marketing_focus": "Invite students to try a local tutor."
+  },
+  "product_spec": {
+    "product_name": "TutorConnect",
+    "value_proposition": "Help students find the right local tutor and book one-on-one lessons that fit their schedule.",
+    "personas": [
+      {
+        "name": "Maya",
+        "role": "Student",
+        "pain_point": "Needs help with calculus after school and wants a tutor nearby."
+      },
+      {
+        "name": "Daniel",
+        "role": "Tutor",
+        "pain_point": "Wants to reach local students and keep lesson times organized."
+      }
+    ],
+    "features": [
+      {
+        "name": "Local tutor search",
+        "description": "Filter tutors by subject and neighborhood.",
+        "priority": 1
+      },
+      {
+        "name": "Tutor profiles",
+        "description": "Compare experience, teaching style, and rates.",
+        "priority": 2
+      },
+      {
+        "name": "Flexible booking",
+        "description": "Choose an available slot without exchanging messages.",
+        "priority": 3
+      },
+      {
+        "name": "Lesson reminders",
+        "description": "Get notified before the next appointment.",
+        "priority": 4
+      },
+      {
+        "name": "Progress tracking",
+        "description": "Record topics covered and goals for future lessons.",
+        "priority": 5
+      }
+    ],
+    "user_stories": [
+      "As a student, I want to compare local tutors so I can choose one within my budget.",
+      "As a tutor, I want to share my availability so students can book directly.",
+      "As a student, I want to set goals with my tutor so I can track my progress."
+    ]
+  },
+  "marketing_result": {
+    "tagline": "Find the right tutor. Learn your way.",
+    "description": "Meet local tutors who fit your goals and your schedule. Choose a subject, compare profiles, and book a lesson in one place.",
+    "email_subject": "Find your next local tutor with TutorConnect",
+    "email_body": "Hi there,\n\nWhat subject would you like a little more help with? TutorConnect helps you compare nearby tutors, see their rates, and choose a time that works for you.\n\nReply with your subject to join the early access list.\n\nThe TutorConnect team",
+    "social_posts": {
+      "twitter": "From algebra to art, find a local tutor who fits your schedule. Reply with the subject you want to learn. #TutorConnect",
+      "linkedin": "We're building TutorConnect so students can find one-on-one support in their neighborhood. Tutors can share availability and connect with local learners. Message us to get involved.",
+      "instagram": "What's next on your learning list? Find a local tutor and make time for it with TutorConnect. DM us for early access."
+    }
+  },
+  "qa_result": {
+    "overall_verdict": "pass",
+    "html_issues": [],
+    "copy_issues": [],
+    "html_comment": "The page identifies TutorConnect, explains all five features, and links the main button to the features section.",
+    "copy_comment": "The email uses the product name and asks for a clear reply. All three social drafts speak directly to learners."
+  },
+  "events": [
+    {
+      "stage": "plan",
+      "outcome": "product",
+      "detail": "Assigned tasks to the team",
+      "elapsed_ms": 3600
+    },
+    {
+      "stage": "product",
+      "outcome": "product_review",
+      "detail": "Created the product brief",
+      "elapsed_ms": 6400
+    },
+    {
+      "stage": "product_review",
+      "outcome": "engineer",
+      "detail": "Approved the product brief",
+      "elapsed_ms": 2400
+    },
+    {
+      "stage": "engineer",
+      "outcome": "marketing",
+      "detail": "Built the landing page",
+      "elapsed_ms": 11200
+    },
+    {
+      "stage": "marketing",
+      "outcome": "marketing_review",
+      "detail": "Generated marketing copy",
+      "elapsed_ms": 9100
+    },
+    {
+      "stage": "marketing_review",
+      "outcome": "qa_html",
+      "detail": "Approved marketing copy",
+      "elapsed_ms": 2000
+    },
+    {
+      "stage": "qa_html",
+      "outcome": "qa_copy",
+      "detail": "Verified the landing page",
+      "elapsed_ms": 3300
+    },
+    {
+      "stage": "qa_copy",
+      "outcome": "save",
+      "detail": "All quality checks passed",
+      "elapsed_ms": 4800
+    },
+    {
+      "stage": "save",
+      "outcome": "ready",
+      "detail": "Draft ready for review",
+      "elapsed_ms": 0
+    }
+  ]
+}

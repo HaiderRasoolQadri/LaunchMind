@@ -1,4 +1,4 @@
-"""Synchronous, per-run message bus. There is no shared backlog across launches."""
+"""Synchronous message bus with a separate log for each launch."""
 
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -6,9 +6,9 @@ from uuid import uuid4
 
 
 class MessageBus:
-    def __init__(self):
-        self.run_id = uuid4().hex
-        self.log = []
+    def __init__(self, run_id=None, log=None):
+        self.run_id = run_id or uuid4().hex
+        self.log = log if log is not None else []
 
     def send(self, sender, recipient, kind, payload, parent_id=None):
         message = {
